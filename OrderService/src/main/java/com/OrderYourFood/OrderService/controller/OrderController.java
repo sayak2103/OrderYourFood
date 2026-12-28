@@ -5,6 +5,7 @@ import com.OrderYourFood.OrderService.dto.OrderWrapper;
 import com.OrderYourFood.OrderService.dto.ValidateOtp;
 import com.OrderYourFood.OrderService.security.AuthenticatedUser;
 import com.OrderYourFood.OrderService.service.OrderService;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
@@ -94,6 +95,15 @@ public class OrderController {
             @PathVariable("orderId") UUID orderId
     ){
         return orderService.cancelOrder(auth.id(), orderId);
+    }
+
+    @PutMapping("/{orderId}/delivery-assigned/{deliveryId}")
+    ResponseEntity<?> assignDelivery(
+            @PathVariable("orderId") UUID orderId,
+            @PathVariable("deliveryId") UUID deliveryId
+    ){
+        OrderWrapper order = orderService.assignDelivery(orderId, deliveryId);
+        return ResponseEntity.ok(order);
     }
 
     @PutMapping("/order-picked/{orderId}")

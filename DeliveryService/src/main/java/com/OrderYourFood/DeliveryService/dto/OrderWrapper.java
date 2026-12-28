@@ -1,8 +1,8 @@
-package com.OrderYourFood.OrderService.dto;
+package com.OrderYourFood.DeliveryService.dto;
 
-import com.OrderYourFood.OrderService.entity.Order;
-import com.OrderYourFood.OrderService.entity.OrderStage;
-import com.OrderYourFood.OrderService.entity.OrderStatus;
+
+
+import com.OrderYourFood.DeliveryService.entity.OrderStatus;
 
 import java.time.Instant;
 import java.util.List;
@@ -13,32 +13,5 @@ public record OrderWrapper(UUID orderId, UUID paymentId, UUID restaurantId, UUID
                            Instant prepCompleteTime,
                            OrderStatus status, String note, String otp
                            ) {
-    public static OrderWrapper from(Order order, OrderStage stage, boolean allowOtp){
-        return new OrderWrapper(order.getId(),order.getPaymentId(),order.getRestaurantId(),order.getUserId(),
-                order.getDeliveryId(),order.getAmount(),order.getItemCount(),
-                order.getOrderItemList().stream()
-                        .map(CartItemInfoResponse::from)
-                        .toList(),order.getPrepCompleteTime(),
-                stage.getStatus(), stage.getNote(),
-                (allowOtp)? order.getOtp() : null
-                );
-    }
-    public static OrderWrapper from(Order order, boolean allowOtp){
-        OrderStage stage = order.getOrderStageList()
-                .stream().filter(
-                        OrderStage::isActive
-                )
-                .findFirst()
-                .orElseThrow(
-                        ()-> (new RuntimeException("No Active stage for the given order"))
-                );
-        return new OrderWrapper(order.getId(),order.getPaymentId(),order.getRestaurantId(),order.getUserId(),
-                order.getDeliveryId(),order.getAmount(),order.getItemCount(),
-                order.getOrderItemList().stream()
-                        .map(CartItemInfoResponse::from)
-                        .toList(),order.getPrepCompleteTime(),
-                stage.getStatus(),stage.getNote(),
-                (allowOtp)? order.getOtp() : null
-        );
-    }
+
 }

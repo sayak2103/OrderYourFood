@@ -1,7 +1,4 @@
-package com.OrderYourFood.DeliveryService.dto;
-
-import com.OrderYourFood.DeliveryService.entity.Delivery;
-import com.OrderYourFood.DeliveryService.entity.DeliveryStatus;
+package com.OrderYourFood.NotificationService.dto;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -25,25 +22,4 @@ public record DeliveryWrapper(
         Instant pickedUpAt,
         Instant deliveredAt
 ) {
-    public static DeliveryWrapper from(Delivery d, boolean includeOtp) {
-        return new DeliveryWrapper(
-                d.getId(),
-                d.getOrderId(),
-                d.getCustomerId(),
-                d.getRestaurantId(),
-                d.getDriverId(),
-                d.getStatus(),
-                d.getPickupAddress(),
-                d.getPickupLat(),
-                d.getPickupLng(),
-                d.getDropoffAddress(),
-                d.getDropoffLat(),
-                d.getDropoffLng(),
-                d.getDeliveryCharge(),
-                includeOtp ? d.getPickUpOtp() : null,
-                d.getAssignedAt(),
-                d.getPickedUpAt(),
-                d.getDeliveredAt()
-        );
-    }
 }

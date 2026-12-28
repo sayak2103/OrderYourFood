@@ -79,7 +79,7 @@ public class SseEmitterService {
         try {
             emitter.send(SseEmitter.event()
                     .id(event.eventId())
-                    .name(event.type()) // Frontend listens via eventSource.addEventListener(event.type, ...)
+                    .name(event.type())
                     .data(event, MediaType.APPLICATION_JSON));
         } catch (IOException e) {
             log.warn("Failed to send SSE event to user {}, removing dead emitter", recipientId);

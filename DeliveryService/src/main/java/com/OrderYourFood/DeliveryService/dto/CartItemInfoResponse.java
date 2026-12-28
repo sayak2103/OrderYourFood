@@ -1,7 +1,6 @@
-package com.OrderYourFood.OrderService.dto;
+package com.OrderYourFood.DeliveryService.dto;
 
 
-import com.OrderYourFood.OrderService.entity.OrderItem;
 
 import java.util.List;
 import java.util.UUID;
@@ -18,18 +17,5 @@ public record CartItemInfoResponse(
         double prepTime,
         double groupQuantity
         ) {
-    public static CartItemInfoResponse from(OrderItem ot){
-        return new CartItemInfoResponse(
-                ot.getOrder().getRestaurantId(),null, ot.getFoodItemName(),
-                ot.isVeg(), ot.getProteinGramsPerServing(), ot.getCaloriesPerServing(),
-                ot.getServingSizeGrams(), null, ot.getQtyDetailName(), ot.getQuantity(),
-                ot.getQuantityUnit(), ot.getPrice(),
-                ot.getAddonsList().stream()
-                        .map((a)->
-                                AddonsWrapper.from(ot.getOrder().getRestaurantId(),a)
-                        ).toList(),
-                ot.getTotalPrice(),
-                ot.getPrepTime(), ot.getGroupQuantity()
-        );
-    }
+
 }

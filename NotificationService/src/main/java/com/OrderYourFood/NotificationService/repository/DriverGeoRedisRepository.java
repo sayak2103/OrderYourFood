@@ -1,18 +1,15 @@
-package com.OrderYourFood.DeliveryService.repository;
+package com.OrderYourFood.NotificationService.repository;
 
-import com.OrderYourFood.DeliveryService.dto.DriverCascadeState;
-import com.OrderYourFood.DeliveryService.dto.DriverLocationResponse;
-import com.fasterxml.jackson.core.JsonProcessingException;
+import com.OrderYourFood.NotificationService.dto.DriverLocationResponse;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.data.geo.*;
-import org.springframework.data.redis.connection.RedisGeoCommands;
-import org.springframework.data.redis.core.GeoOperations;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Repository;
 
-import java.time.Duration;
 import java.time.Instant;
-import java.util.*;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 
 @Repository
 public class DriverGeoRedisRepository {
@@ -30,29 +27,8 @@ public class DriverGeoRedisRepository {
         this.objectMapper = objectMapper;
     }
 
-
-    public void updateDriverLocation(UUID driverId, double lat, double lng) {
-        GeoOperations<String, String> geoOps = redisTemplate.opsForGeo();
-        geoOps.add(DRIVER_GEO_KEY, new Point(lng, lat), driverId.toString());
-        // Refresh 15-second heartbeat TTL (pings arrive every 2 seconds)
-        redisTemplate.opsForValue().set(
-                DRIVER_HEARTBEAT_PREFIX + driverId,
-                Instant.now().toString(),
-                Duration.ofSeconds(15)
-        );
-    }
-
-    public void removeDriverFromGeo(UUID driverId) {
-        redisTemplate.opsForGeo().remove(DRIVER_GEO_KEY, driverId.toString());
-        redisTemplate.delete(DRIVER_HEARTBEAT_PREFIX + driverId);
-    }
-
-    public boolean isDriverHeartbeatAlive(UUID driverId) {
-        return Boolean.TRUE.equals(redisTemplate.hasKey(DRIVER_HEARTBEAT_PREFIX + driverId));
-    }
-
-    public Optional<DriverLocationResponse> getDriverLocation(UUID orderId, UUID driverId) {
-        List<Point> positions = redisTemplate.opsForGeo().position(DRIVER_GEO_KEY, driverId.toString());
+    public Optional<DriverLocationResponse> getDriverLocation(String driverId) {
+        List<Point> positions = redisTemplate.opsForGeo().position(DRIVER_GEO_KEY, driverId);
         if (positions == null || positions.isEmpty() || positions.getFirst() == null) {
             return Optional.empty();
         }
@@ -61,68 +37,12 @@ public class DriverGeoRedisRepository {
         Instant updatedAt = (lastPing != null) ? Instant.parse(lastPing) : Instant.now();
 
         return Optional.of(new DriverLocationResponse(
-                orderId,
-                driverId,
+                null,
+                UUID.fromString(driverId),
                 point.getY(), // Latitude
                 point.getX(), // Longitude
                 updatedAt
         ));
-    }
-
-    // Find up to N nearest drivers within radiusKm, sorted closest-first
-    public List<GeoResult<RedisGeoCommands.GeoLocation<String>>> findNearestDrivers(
-            double pickupLat, double pickupLng, double radiusKm, int limit) {
-        Circle searchArea = new Circle(new Point(pickupLng, pickupLat), new Distance(radiusKm, Metrics.KILOMETERS));
-        RedisGeoCommands.GeoRadiusCommandArgs args = RedisGeoCommands.GeoRadiusCommandArgs
-                .newGeoRadiusArgs()
-                .includeDistance()
-                .includeCoordinates()
-                .sortAscending()
-                .limit(limit);
-
-        GeoResults<RedisGeoCommands.GeoLocation<String>> results =
-                redisTemplate.opsForGeo().radius(DRIVER_GEO_KEY, searchArea, args);
-
-        return results != null ? results.getContent() : List.of();
-    }
-
-    // --- 2. Top-10 Cascade State Management ---
-
-    public void saveCascadeState(DriverCascadeState state) {
-        try {
-            String json = objectMapper.writeValueAsString(state);
-            String key = CASCADE_STATE_PREFIX + state.orderId();
-            redisTemplate.opsForValue().set(key, json, Duration.ofMinutes(10));
-            redisTemplate.opsForZSet().add(
-                    CASCADE_EXPIRY_ZSET,
-                    state.orderId().toString(),
-                    state.currentOfferExpiresAt().toEpochMilli()
-            );
-        } catch (JsonProcessingException e) {
-            throw new RuntimeException("Failed to serialize DriverCascadeState", e);
-        }
-    }
-
-    public Optional<DriverCascadeState> getCascadeState(UUID orderId) {
-        String json = redisTemplate.opsForValue().get(CASCADE_STATE_PREFIX + orderId);
-        if (json == null) return Optional.empty();
-        try {
-            return Optional.of(objectMapper.readValue(json, DriverCascadeState.class));
-        } catch (JsonProcessingException e) {
-            throw new RuntimeException("Failed to deserialize DriverCascadeState", e);
-        }
-    }
-
-    public void clearCascadeState(UUID orderId) {
-        redisTemplate.delete(CASCADE_STATE_PREFIX + orderId);
-        redisTemplate.opsForZSet().remove(CASCADE_EXPIRY_ZSET, orderId.toString());
-    }
-
-    // Fetch all orderIds whose current 10-second driver offer has expired
-    public Set<String> findExpiredCascadeOrderIds(Instant now) {
-        Set<String> expired = redisTemplate.opsForZSet()
-                .rangeByScore(CASCADE_EXPIRY_ZSET, 0, now.toEpochMilli());
-        return expired != null ? expired : Set.of();
     }
 }
 

@@ -30,8 +30,9 @@ public class OrderService {
     private final NotificationPublisher notificationPublisher;
     private final DeliveryConnection deliveryConnection;
     private final OrderAddonsRepository orderAddonsRepository;
+    private final NotificationConnection notificationConnection;
 
-    public OrderService(OrderRepository orderRepository, OrderItemRepository itemRepository, OrderStageRepository stageRepository, PaymentConnection paymentConnection, RestaurantConnection restaurantConnection, DeliverySearchEventPublisher deliverySearchPublisher, NotificationPublisher notificationPublisher, DeliveryConnection deliveryConnection, OrderAddonsRepository orderAddonsRepository) {
+    public OrderService(OrderRepository orderRepository, OrderItemRepository itemRepository, OrderStageRepository stageRepository, PaymentConnection paymentConnection, RestaurantConnection restaurantConnection, DeliverySearchEventPublisher deliverySearchPublisher, NotificationPublisher notificationPublisher, DeliveryConnection deliveryConnection, OrderAddonsRepository orderAddonsRepository, NotificationConnection notificationConnection) {
         this.orderRepository = orderRepository;
         this.itemRepository = itemRepository;
         this.stageRepository = stageRepository;
@@ -41,6 +42,7 @@ public class OrderService {
         this.notificationPublisher = notificationPublisher;
         this.deliveryConnection = deliveryConnection;
         this.orderAddonsRepository = orderAddonsRepository;
+        this.notificationConnection = notificationConnection;
     }
 
     public List<OrderWrapper> getMyActiveOrders(UUID id){
@@ -439,7 +441,6 @@ public class OrderService {
         updateOrderStage(order, newStage);
         stageRepository.save(newStage);
         orderRepository.save(order);
-        // notification to driver for pickup
         notificationPublisher.createAndSendNotification(OrderWrapper.from(order, false));
         return OrderWrapper.from(order, false);
     }
@@ -496,6 +497,24 @@ public class OrderService {
         orderRepository.save(order);
         OrderWrapper orderWrapper = OrderWrapper.from(order, false);
         notificationPublisher.createAndSendNotification(orderWrapper);
+        notificationConnection.stopDriverLocation(orderId.toString());
         return orderWrapper;
+    }
+
+    @Transactional
+    public OrderWrapper assignDelivery(UUID orderId, UUID deliveryId) {
+        Order order = orderRepository.lockById(orderId)
+                .orElseThrow(
+                        ()->(new ResourceNotFoundException("Order not found"))
+                );
+        OrderStage stage = stageRepository.findCurrentStageOfOrder(order)
+                .orElseThrow(
+                        ()->(new RuntimeException("No current stage for order"))
+                );
+        if(stage.getStatus()!=OrderStatus.PREPAIRING && stage.getStatus()!=OrderStatus.WAITING_FOR_PICKUP)
+            throw new RuntimeException("Invalid stage to assign driver");
+        order.setDeliveryId(deliveryId);
+        orderRepository.save(order);
+        return OrderWrapper.from(order, stage, false);
     }
 }

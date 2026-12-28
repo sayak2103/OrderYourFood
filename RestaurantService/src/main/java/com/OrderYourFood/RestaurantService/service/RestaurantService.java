@@ -148,7 +148,7 @@ public class RestaurantService {
                 .toList();
     }
 
-    public void validateCartItem(UUID foodItemId, UUID qtyDetailId, List<UUID> addonIds, int groupQuantity){
+    public void validateCartItem(UUID foodItemId, UUID qtyDetailId, List<UUID> addonIds, double groupQuantity){
         FoodItem foodItem = foodItemRepository.findById(foodItemId)
                 .orElseThrow(() -> new InvalidArgumentException("foodItem DNE."));
         QtyDetail qtyDetail = qtyDetailRepository.findById(qtyDetailId)

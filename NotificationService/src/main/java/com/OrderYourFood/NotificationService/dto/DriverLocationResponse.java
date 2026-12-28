@@ -1,4 +1,4 @@
-package com.OrderYourFood.DeliveryService.dto;
+package com.OrderYourFood.NotificationService.dto;
 
 import java.time.Instant;
 import java.util.UUID;

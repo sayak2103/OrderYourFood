@@ -1,4 +1,4 @@
-package com.OrderYourFood.DeliveryService.config;
+package com.OrderYourFood.NotificationService.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;

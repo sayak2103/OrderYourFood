@@ -1,4 +1,4 @@
-package com.OrderYourFood.OrderService.entity;
+package com.OrderYourFood.DeliveryService.entity;
 
 public enum OrderStatus {
     PROCESSING,

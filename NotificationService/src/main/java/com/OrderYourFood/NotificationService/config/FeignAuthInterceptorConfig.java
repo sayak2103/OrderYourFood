@@ -1,6 +1,6 @@
-package com.OrderYourFood.OrderService.config; // adjust package per service
+package com.OrderYourFood.NotificationService.config; // adjust package per service
 
-import com.OrderYourFood.OrderService.security.AuthenticatedUser;
+import com.OrderYourFood.NotificationService.security.AuthenticatedUser;
 import feign.RequestInterceptor;
 import feign.RequestTemplate;
 import org.springframework.context.annotation.Bean;

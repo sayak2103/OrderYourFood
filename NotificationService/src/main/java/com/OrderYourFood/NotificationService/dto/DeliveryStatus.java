@@ -1,4 +1,4 @@
-package com.OrderYourFood.DeliveryService.entity;
+package com.OrderYourFood.NotificationService.dto;
 
 public enum DeliveryStatus {
     SEARCHING_DRIVER,   // Top-10 cascade in progress

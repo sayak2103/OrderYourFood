@@ -110,7 +110,7 @@ public class DeliveryService {
 
 
     @Transactional
-    public void initiateDriverSearch(DeliverySearchRequest event) {
+    public void initiateDriverSearch(DeliverySearchRequest event){
         // Idempotency guard against duplicate Kafka messages
         if (deliveryRepository.existsByOrderId(event.orderId())) {
             log.info("Delivery already exists for orderId {}, skipping duplicate event", event.orderId());
@@ -227,6 +227,7 @@ public class DeliveryService {
         delivery.setAssignedAt(Instant.now());
         deliveryRepository.save(delivery);
         geoRedisRepository.clearCascadeState(orderId);
+        orderConnection.assignDelivery(orderId, delivery.getId());
         return DeliveryWrapper.from(delivery, false);
     }
 
@@ -301,6 +302,7 @@ public class DeliveryService {
                 true
         );
         offerPublisher.sendOfferToDriver(driverId, payload);
+        orderConnection.assignDelivery(orderId, delivery.getId());
     }
 
     @Transactional
