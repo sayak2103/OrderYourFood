@@ -75,7 +75,9 @@ public class DeliveryService {
             if (lat == null || lng == null) {
                 throw new InvalidArgumentException("Initial latitude and longitude are required to go online");
             }
-            geoRedisRepository.updateDriverLocation(driverId, lat, lng);
+            geoRedisRepository.updateDriverLocation(driverId,
+                    new LocationPingRequest(lat, lng, 0, 0, 0, null, 0)
+                    );
         } else {
             geoRedisRepository.removeDriverFromGeo(driverId);
         }
@@ -86,7 +88,7 @@ public class DeliveryService {
         if (req.latitude() < -90 || req.latitude() > 90 || req.longitude() < -180 || req.longitude() > 180) {
             throw new InvalidArgumentException("Invalid GPS coordinates");
         }
-        geoRedisRepository.updateDriverLocation(driverId, req.latitude(), req.longitude());
+        geoRedisRepository.updateDriverLocation(driverId, req);
     }
 
     public DriverLocationResponse getLiveDriverLocationForOrder(UUID customerId, UUID orderId) {

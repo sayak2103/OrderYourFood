@@ -8,5 +8,10 @@ public record DriverLocationResponse(
         UUID driverId,
         double latitude,
         double longitude,
+//        double headingDeg,
+//        double speedMps,
+//        double accuracyMtrs,
+//        String capturedAt,
+//        double seq,
         Instant updatedAt
 ) {}

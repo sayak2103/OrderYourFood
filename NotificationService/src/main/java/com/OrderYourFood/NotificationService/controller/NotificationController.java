@@ -2,6 +2,7 @@ package com.OrderYourFood.NotificationService.controller;
 
 import com.OrderYourFood.NotificationService.security.AuthenticatedUser;
 import com.OrderYourFood.NotificationService.service.DriverLiveLocaionUpdate;
+import com.OrderYourFood.NotificationService.service.RestaurantConnection;
 import com.OrderYourFood.NotificationService.service.SseEmitterService;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.ws.rs.Path;
@@ -20,10 +21,12 @@ public class NotificationController {
 
     private final SseEmitterService sseEmitterService;
     private final DriverLiveLocaionUpdate driverLiveLocaionUpdate;
+    private final RestaurantConnection restaurantConnection;
 
-    public NotificationController(SseEmitterService sseEmitterService, DriverLiveLocaionUpdate driverLiveLocaionUpdate) {
+    public NotificationController(SseEmitterService sseEmitterService, DriverLiveLocaionUpdate driverLiveLocaionUpdate, RestaurantConnection restaurantConnection) {
         this.sseEmitterService = sseEmitterService;
         this.driverLiveLocaionUpdate = driverLiveLocaionUpdate;
+        this.restaurantConnection = restaurantConnection;
     }
 
     @GetMapping(value = "/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
@@ -60,6 +63,8 @@ public class NotificationController {
     public SseEmitter streamRestaurantNotifications(
             @PathVariable UUID restaurantId,
             HttpServletResponse response) {
+        if(!restaurantConnection.isRestuarantAdmin(restaurantId))
+            throw new RuntimeException("You are not a admin for this restaurant");
         response.setHeader("X-Accel-Buffering", "no");
         response.setHeader("Cache-Control", "no-cache");
         return sseEmitterService.createEmitter(restaurantId.toString());

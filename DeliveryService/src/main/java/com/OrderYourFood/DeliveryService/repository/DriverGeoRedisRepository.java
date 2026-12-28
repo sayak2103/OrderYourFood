@@ -2,6 +2,7 @@ package com.OrderYourFood.DeliveryService.repository;
 
 import com.OrderYourFood.DeliveryService.dto.DriverCascadeState;
 import com.OrderYourFood.DeliveryService.dto.DriverLocationResponse;
+import com.OrderYourFood.DeliveryService.dto.LocationPingRequest;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.data.geo.*;
@@ -31,9 +32,9 @@ public class DriverGeoRedisRepository {
     }
 
 
-    public void updateDriverLocation(UUID driverId, double lat, double lng) {
+    public void updateDriverLocation(UUID driverId, LocationPingRequest loc) {
         GeoOperations<String, String> geoOps = redisTemplate.opsForGeo();
-        geoOps.add(DRIVER_GEO_KEY, new Point(lng, lat), driverId.toString());
+        geoOps.add(DRIVER_GEO_KEY, new Point(loc.longitude(), loc.latitude()), driverId.toString());
         // Refresh 15-second heartbeat TTL (pings arrive every 2 seconds)
         redisTemplate.opsForValue().set(
                 DRIVER_HEARTBEAT_PREFIX + driverId,

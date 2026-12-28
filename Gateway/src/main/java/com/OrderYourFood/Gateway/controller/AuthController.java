@@ -27,7 +27,7 @@ public class AuthController {
     //
 
     @PostMapping("/login")
-    public ResponseEntity<?> login(@RequestBody LoginRequest req){
+    public TokenResponse login(@RequestBody LoginRequest req){
         Authentication auth = authenticationManager.authenticate(
                 new EmailRoleAuthenticationToken(req.email(), req.role(), req.password())
         );
@@ -36,7 +36,9 @@ public class AuthController {
         AuthenticatedUser authenticatedToken = (AuthenticatedUser) auth.getPrincipal();
         String jwt = jwtService.generateToken(authenticatedToken);
 
-        return ResponseEntity.ok(Map.of("token", jwt));
+        return new TokenResponse(
+                jwt, "JWT_TOKEN", -1, null
+        );
 
     }
 
