@@ -29,7 +29,6 @@ public class DownstreamIdentityFilter extends OncePerRequestFilter {
 
     // Every header added to customHeaders MUST be listed here (in lowercase)
     private static final Set<String> TRUSTED_HEADERS = Set.of(
-            "Idempotence-Key",
             "x-user-id",
             "x-user-email",
             "x-user-role",

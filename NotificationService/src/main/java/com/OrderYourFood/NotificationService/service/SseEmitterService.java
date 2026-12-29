@@ -54,17 +54,20 @@ public class SseEmitterService {
         return emitter;
     }
 
-    public void sendToUser(String recipientId, NotificationEventDto event) {
+    public boolean sendToUser(String recipientId, NotificationEventDto event) {
         List<SseEmitter> emitters = userEmitters.get(recipientId);
         if (emitters == null || emitters.isEmpty()) {
             // Normal in a multi-instance setup: another instance holds this user's connection
             log.debug("No active emitters on this instance for user: {}", recipientId);
-            return;
+            return false;
         }
-
         for (SseEmitter emitter : emitters) {
             sendEvent(recipientId, emitter, event);
         }
+        if(emitters.isEmpty()){// that implies that dead emitters ,
+            return false;
+        }
+        return true;
     }
 
     public void sendToAll(NotificationEventDto event) {

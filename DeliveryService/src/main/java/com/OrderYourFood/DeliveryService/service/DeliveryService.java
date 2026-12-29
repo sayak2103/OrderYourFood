@@ -230,7 +230,7 @@ public class DeliveryService {
         deliveryRepository.save(delivery);
         geoRedisRepository.clearCascadeState(orderId);
         orderConnection.assignDelivery(orderId, delivery.getId());
-        return DeliveryWrapper.from(delivery, false);
+        return DeliveryWrapper.from(delivery, true);
     }
 
     @Transactional
@@ -349,11 +349,34 @@ public class DeliveryService {
         }
         delivery.setStatus(DeliveryStatus.ARRIVED_AT_RESTAURANT);
         deliveryRepository.save(delivery);
-        return DeliveryWrapper.from(delivery, false);
+        return DeliveryWrapper.from(delivery, true);
     }
+
     @Transactional
     public DeliveryWrapper confirmOrderPickedUp(UUID driverId, UUID deliveryId, String otp) {
         Delivery delivery = getLockedDeliveryForDriver(driverId, deliveryId);
+        if (delivery.getStatus() == DeliveryStatus.PICKED_UP) {
+            return DeliveryWrapper.from(delivery, false);
+        }
+        if (delivery.getStatus() != DeliveryStatus.ASSIGNED && delivery.getStatus() != DeliveryStatus.ARRIVED_AT_RESTAURANT) {
+            throw new InvalidArgumentException("Cannot mark picked up from current status: " + delivery.getStatus());
+        }
+        if(!otp.equalsIgnoreCase(delivery.getPickUpOtp()))
+            throw new InvalidArgumentException("Incorrect pick up otp , try again");
+        delivery.setStatus(DeliveryStatus.PICKED_UP);
+        delivery.setPickedUpAt(Instant.now());
+        deliveryRepository.save(delivery);
+// Notify OrderService -> transitions OrderStage to OUT_FOR_DELIVERY
+        orderConnection.markOrderPickedUp(delivery.getOrderId(), delivery.getEstimatedDeliveryDurationSeconds());
+        return DeliveryWrapper.from(delivery, false);
+    }
+
+    @Transactional
+    public DeliveryWrapper confirmOrderPickedUp(UUID orderId, String otp) {
+        Delivery delivery = deliveryRepository.lockByOrderId(orderId)
+                .orElseThrow(
+                        ()->(new ResourceNotFoundException("No delivery found to avail pickup"))
+                );
         if (delivery.getStatus() == DeliveryStatus.PICKED_UP) {
             return DeliveryWrapper.from(delivery, false);
         }
@@ -408,11 +431,13 @@ public class DeliveryService {
 
     public DeliveryWrapper getDeliveryByOrderIdForCustomer(UUID customerId, UUID orderId) {
         Delivery delivery = deliveryRepository.findByOrderId(orderId)
-                .orElseThrow(() -> new ResourceNotFoundException("Delivery details not found"));
+                .orElse(null);
+        if(delivery==null)
+            return null;
         if (!Objects.equals(delivery.getCustomerId(), customerId)) {
             throw new InvalidArgumentException("Unauthorized access to delivery");
         }
-        return DeliveryWrapper.from(delivery, true); // Include OTP for customer
+        return DeliveryWrapper.from(delivery, false); // Include OTP for customer
     }
 
     public DeliveryWrapper getDriverActiveDelivery(UUID driverId) {
@@ -423,7 +448,7 @@ public class DeliveryService {
         );
         Delivery delivery = deliveryRepository.findActiveDeliveryByDriverId(driverId, activeStatuses)
                 .orElseThrow(() -> new ResourceNotFoundException("No active delivery found"));
-        return DeliveryWrapper.from(delivery, false); // Hide OTP from driver
+        return DeliveryWrapper.from(delivery, true); // Hide OTP from driver
     }
 
     public Page getDriverDeliveryHistory(UUID driverId, int page, int size) {

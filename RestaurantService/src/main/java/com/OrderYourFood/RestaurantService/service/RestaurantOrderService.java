@@ -2,17 +2,16 @@ package com.OrderYourFood.RestaurantService.service;
 
 import com.OrderYourFood.RestaurantService.dto.OrderWrapper;
 import com.OrderYourFood.RestaurantService.dto.RestaurantOrderWrapper;
+import com.OrderYourFood.RestaurantService.dto.VerifyOtpRequest;
 import com.OrderYourFood.RestaurantService.entity.Restaurant;
 import com.OrderYourFood.RestaurantService.entity.RestaurantOrder;
 import com.OrderYourFood.RestaurantService.entity.RestaurantOrderItem;
 import com.OrderYourFood.RestaurantService.entity.RestaurantOrderStatus;
 import com.OrderYourFood.RestaurantService.exception.InvalidArgumentException;
 import com.OrderYourFood.RestaurantService.exception.ResourceNotFoundException;
-import com.OrderYourFood.RestaurantService.repository.OrderConnection;
-import com.OrderYourFood.RestaurantService.repository.RestaurantOrderItemRepository;
-import com.OrderYourFood.RestaurantService.repository.RestaurantOrderRepository;
-import com.OrderYourFood.RestaurantService.repository.RestaurantRepository;
+import com.OrderYourFood.RestaurantService.repository.*;
 import jakarta.transaction.Transactional;
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 
 import java.time.Duration;
@@ -27,12 +26,14 @@ public class RestaurantOrderService {
     private final RestaurantOrderItemRepository orderItemRepository;
     private final RestaurantOrderRepository orderRepository;
     private final OrderConnection orderConnection;
+    private final DeliveryConnection deliveryConnection;
 
-    public RestaurantOrderService(RestaurantRepository restaurantRepository, RestaurantOrderItemRepository orderItemRepository, RestaurantOrderRepository orderRepository, OrderConnection orderConnection) {
+    public RestaurantOrderService(RestaurantRepository restaurantRepository, RestaurantOrderItemRepository orderItemRepository, RestaurantOrderRepository orderRepository, OrderConnection orderConnection, DeliveryConnection deliveryConnection) {
         this.restaurantRepository = restaurantRepository;
         this.orderItemRepository = orderItemRepository;
         this.orderRepository = orderRepository;
         this.orderConnection = orderConnection;
+        this.deliveryConnection = deliveryConnection;
     }
 
     @Transactional
@@ -138,5 +139,22 @@ public class RestaurantOrderService {
         order.setStatus(RestaurantOrderStatus.COMPLETE);
         orderRepository.save(order);
         orderConnection.restaurantCompleted(orderId);
+    }
+
+    public @Nullable Boolean checkOrderPickup(UUID adminId, UUID orderId, VerifyOtpRequest req) {
+        RestaurantOrder order = orderRepository.lockByOrderId(orderId)
+                .orElseThrow(
+                        ()->(new ResourceNotFoundException("Did not find the restaurant order"))
+                );
+        Restaurant restaurant = restaurantRepository.findById(order.getRestaurantId())
+                .orElseThrow(
+                        ()->(new ResourceNotFoundException("Could not find the resstaurant"))
+                );
+        if(!Objects.equals(restaurant.getUserId(), adminId))
+            throw new InvalidArgumentException("Your are not an admin of the restaurant for this order.");
+
+        deliveryConnection.checkOrderPickup(orderId, req);
+
+        return true;
     }
 }

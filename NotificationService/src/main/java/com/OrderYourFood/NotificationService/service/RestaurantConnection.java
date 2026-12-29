@@ -8,7 +8,7 @@ import java.util.UUID;
 
 @FeignClient("RESTAURANT-SERVICE")
 public interface RestaurantConnection {
-    @GetMapping("/isAdmin/{restaurantId}")
+    @GetMapping("/restaurant/isAdmin/{restaurantId}")
     public boolean isRestuarantAdmin(
             @PathVariable("restaurantId") UUID restaurantId
     );

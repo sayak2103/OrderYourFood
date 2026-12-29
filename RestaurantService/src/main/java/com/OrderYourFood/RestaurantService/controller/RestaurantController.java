@@ -34,7 +34,7 @@ public class RestaurantController {
     public List<RestaurantWrapper> getRestaurantFeed(
             @RequestParam("lat") double lat,
             @RequestParam("lon") double lon,
-            @RequestParam(value = "isOpenNow", required = false) Boolean isOpenNow,
+            @RequestParam(value = "isOpenNow", required = false) boolean isOpenNow,
             @RequestParam(value = "minRating", defaultValue = "0.0") double minRating) {
         FilterRequest req = new FilterRequest(lat, lon, 0, 50,  isOpenNow, null);
         return restaurantService.filterRestaurant(req);

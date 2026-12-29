@@ -39,21 +39,31 @@ public class DriverLiveLocaionUpdate {
     public SseEmitter subscribeForLocation(String customerId, String orderId){
         DeliveryWrapper delivery = deliveryConnection.getDeliveryDetails(UUID.fromString(orderId));
         if(delivery==null){
-            throw new RuntimeException("cannot find the delivery details");
+            throw new RuntimeException("Delivery not assigned yet, for this order.");
+        }
+        if(!delivery.customerId().toString().equals(customerId)){
+            throw new RuntimeException(" Sbuscription access denied !");
         }
         String driverId = delivery.driverId().toString();
-        driverCustomerLink.computeIfAbsent(driverId, key -> new CopyOnWriteArrayList<>()).add(customerId);
-        log.info("Registered customer :{} for live location of driver : {}",customerId, driverId);
-
+        driverCustomerLink.computeIfAbsent(driverId, key -> new CopyOnWriteArrayList<>());
+        List<String> subscribedCustomers = driverCustomerLink.get(driverId);
+        if(!subscribedCustomers.contains(customerId)) {
+            subscribedCustomers.add(customerId);
+            log.info("Registered customer :{} for live location of driver : {}", customerId, driverId);
+        }
         SseEmitter emitter = emitterService.createEmitter(customerId);
         return emitter;
     }
 
     public void unSubscribeForLocation(String customerId, String orderId){
+        if(orderId==null)
+            return;
         DeliveryWrapper delivery = deliveryConnection.getDeliveryDetails(UUID.fromString(orderId));
         if(delivery==null){
             throw new RuntimeException("cannot find the delivery details");
         }
+        if(delivery.driverId()==null)
+            return;
         String driverId = delivery.driverId().toString();
         List<String> customersSubscribed = driverCustomerLink.get(driverId);
         //
@@ -79,13 +89,15 @@ public class DriverLiveLocaionUpdate {
                         "updatedAt", location.updatedAt()
                 );
                 for(String customer : customersSubscribed){
-                    emitterService.sendToUser(customer,
+                    boolean isAlive = emitterService.sendToUser(customer,
                             new NotificationEventDto(
                                     null, customer, "CUSTOMER",
                                     "LOCATION_UPDATE", driverId, null,
                                     payload, Instant.now()
                             )
                     );
+                    if(!isAlive)
+                        customersSubscribed.remove(customer);
                 }
             }
         });

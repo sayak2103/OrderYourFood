@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 @FeignClient("NOTIFICATION-SERVICE")
 public interface NotificationConnection {
 
-    @PutMapping(value = "/stop/delivery/{orderId}")
+    @PutMapping(value = "/notification/stop/delivery/{orderId}")
     public ResponseEntity<?> stopDriverLocation(
             @PathVariable("orderId") String orderId
     );

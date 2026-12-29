@@ -22,14 +22,12 @@ public class CustomerDeliveryController {
         this.deliveryService = deliveryService;
     }
 
-    // 1. Get delivery details, status, and 4-digit OTP for Customer Order Tracking screen
+    // 1. Get delivery details, status
     @GetMapping("/order/{orderId}")
-    public ResponseEntity<DeliveryWrapper> getDeliveryDetails(
+    public DeliveryWrapper getDeliveryDetails(
             @AuthenticationPrincipal AuthenticatedUser user,
             @PathVariable UUID orderId) {
-        return ResponseEntity.ok(
-                deliveryService.getDeliveryByOrderIdForCustomer(user.id(), orderId)
-        );
+        return deliveryService.getDeliveryByOrderIdForCustomer(user.id(), orderId);
     }
 
     // 2. Get live driver GPS coordinates from Redis GEO for the live map pin

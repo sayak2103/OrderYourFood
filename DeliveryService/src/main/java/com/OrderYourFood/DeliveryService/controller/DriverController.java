@@ -93,18 +93,6 @@ public class DriverController {
         );
     }
 
-    // 7. Confirm food picked up from restaurant (-> updates OrderService to OUT_FOR_DELIVERY)
-    @PutMapping("/{deliveryId}/picked-up")
-    public ResponseEntity<DeliveryWrapper> confirmPickedUp(
-            @AuthenticationPrincipal AuthenticatedUser user,
-            @PathVariable UUID deliveryId,
-            @RequestBody VerifyOtpRequest otpDto
-            ) {
-        return ResponseEntity.ok(
-                deliveryService.confirmOrderPickedUp(user.id(), deliveryId, otpDto.otp())
-        );
-    }
-
     // 8. Confirm order delivered using customer's 4-digit OTP (-> updates OrderService to DELIVERED)
     @PutMapping("/{deliveryId}/deliver")
     public ResponseEntity<DeliveryWrapper> confirmDelivered(

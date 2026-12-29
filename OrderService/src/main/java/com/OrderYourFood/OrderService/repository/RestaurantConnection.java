@@ -15,7 +15,7 @@ public interface RestaurantConnection {
 
     @PostMapping("/restaurant/order/new")
     public ResponseEntity<RestaurantOrderWrapper> createRestaurantOrder(
-            @RequestHeader("Idempotence-Key") UUID idempotenceKey,
+            @RequestHeader("Restaurant-Idempotence-Key") UUID idempotenceKey,
             @RequestBody OrderWrapper order
             );
 

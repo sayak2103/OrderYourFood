@@ -2,6 +2,8 @@ package com.OrderYourFood.RestaurantService.controller;
 
 import com.OrderYourFood.RestaurantService.dto.OrderWrapper;
 import com.OrderYourFood.RestaurantService.dto.RestaurantOrderWrapper;
+import com.OrderYourFood.RestaurantService.dto.VerifyOtpRequest;
+import com.OrderYourFood.RestaurantService.repository.DeliveryConnection;
 import com.OrderYourFood.RestaurantService.security.AuthenticatedUser;
 import com.OrderYourFood.RestaurantService.service.RestaurantOrderService;
 import org.springframework.http.ResponseEntity;
@@ -17,13 +19,13 @@ import java.util.UUID;
 public class RestaurantOrderController {
     private final RestaurantOrderService service;
 
-    public RestaurantOrderController(RestaurantOrderService service) {
+    public RestaurantOrderController(RestaurantOrderService service, DeliveryConnection deliveryConnection) {
         this.service = service;
     }
 
     @PostMapping("/new")
     public ResponseEntity<RestaurantOrderWrapper> createNewOrder(
-            @RequestHeader("Idempotence-Key") UUID idempotenceKey,
+            @RequestHeader("Restaurant-Idempotence-Key") UUID idempotenceKey,
             @RequestBody OrderWrapper order) {
         RestaurantOrderWrapper orderWrapper = service.createOrder(order, idempotenceKey, order.userId());
         return ResponseEntity.ok(orderWrapper);
@@ -72,5 +74,17 @@ public class RestaurantOrderController {
             @PathVariable UUID orderId) {
         service.orderPrepared(auth.id(), orderId);
         return ResponseEntity.ok().build();
+    }
+
+    @PutMapping("/{orderId}/pick-up")
+    @PreAuthorize("hasRole('RESTAURANT_ADMIN')")
+    public ResponseEntity<?> checkOrderPickup(
+            @AuthenticationPrincipal AuthenticatedUser auth,
+            @PathVariable UUID orderId,
+            @RequestBody VerifyOtpRequest req
+            ){
+        return ResponseEntity.ok(
+                service.checkOrderPickup(auth.id(), orderId, req)
+        );
     }
 }

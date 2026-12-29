@@ -19,7 +19,7 @@ public record CartResponse(List<CartItemInfoResponse> cartItemInfoResponseList,
                         .map(CartItemInfoResponse::totalPrice)
                         .reduce(Double::sum).orElse(0.0),
                 orders.stream()
-                        .map(CartItemInfoResponse::totalPrice)
+                        .map(CartItemInfoResponse::prepTime)
                         .reduce(Double::max).orElse(0.0),
                 deliveryInfo
                 );
