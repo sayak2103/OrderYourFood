@@ -60,7 +60,7 @@ public class UserController {
     @GetMapping("/login/{email}/{role}")
     public UserWrapper getLoginInfo(@PathVariable("email") String email,
                                     @PathVariable("role") String role){
-        return userService.loadUserByEmailAndRole(email, role, false);
+        return userService.loadUserByEmailAndRole(email, role, true);
 
     }
 
