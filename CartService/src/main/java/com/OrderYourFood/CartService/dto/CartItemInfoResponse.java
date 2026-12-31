@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.UUID;
 
 public record CartItemInfoResponse(
-        UUID restaurantId, UUID foodItemId, String foodItemName, boolean isVeg,
+        UUID cartItemId, UUID restaurantId, UUID foodItemId, String foodItemName, boolean isVeg,
         double proteinGramsPerServing, double caloriesPerServing,
         double servingSizeGrams,
         UUID qtyDetailId,

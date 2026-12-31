@@ -55,7 +55,7 @@ public class CartItemService {
         Set<UUID> newAddonsList = new HashSet<>(cartItem.getAddonList());
         newAddonsList.add(addOnId);
         restaurantConnection.validateCartItem(
-                new CartItemInfoRequest(cartItem.getFoodItemId(), cartItem.getQtyDetailId(),
+                new CartItemInfoRequest(null, cartItem.getFoodItemId(), cartItem.getQtyDetailId(),
                         newAddonsList.stream().toList(),
                         cartItem.getGroupQuantity()
                 )
@@ -101,8 +101,8 @@ public class CartItemService {
     }
 
     @Transactional
-    public CartItem setQuantity(UUID userId, UUID cartItemid, boolean isdelta, int q){
-        CartItem cartItem = cartItemRepository.lockByIdAndUserId(cartItemid, userId)
+    public CartItem setQuantity(UUID userId, UUID cartItemId, boolean isdelta, int q){
+        CartItem cartItem = cartItemRepository.lockByIdAndUserId(cartItemId, userId)
                 .orElseThrow(
                         ()->new ResourceNotFoundException("CartItem Not found")
                 );
@@ -124,6 +124,7 @@ public class CartItemService {
 
         restaurantConnection.validateCartItem(
                 new CartItemInfoRequest(
+                        cartItemId,
                         cartItem.getFoodItemId(),
                         cartItem.getQtyDetailId(),
                         new ArrayList<>(cartItem.getAddonList()),
@@ -233,6 +234,7 @@ public class CartItemService {
                 .map(
                         (r) -> {
                             return new CartItemInfoRequest(
+                                    r.cartItemId(),
                                     r.foodItemId(),
                                     r.qtyDetailId(),
                                     r.addonsList().stream()
