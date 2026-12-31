@@ -220,7 +220,7 @@ public class RestaurantService {
                 .orElse(0.0);
         totalPrice +=addOnPrice;
         double prepTimeMinutes= 10;
-        return CartItemInfoResponse.from(foodItem, qtyDetail, addonsWrappers,totalPrice, prepTimeMinutes, req.groupQuantity());
+        return CartItemInfoResponse.from(req.cartItemId(),foodItem, qtyDetail, addonsWrappers,totalPrice, prepTimeMinutes, req.groupQuantity());
     }
 
     @Transactional

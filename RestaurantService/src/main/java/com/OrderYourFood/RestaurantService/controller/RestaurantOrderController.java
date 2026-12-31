@@ -6,6 +6,7 @@ import com.OrderYourFood.RestaurantService.dto.VerifyOtpRequest;
 import com.OrderYourFood.RestaurantService.repository.DeliveryConnection;
 import com.OrderYourFood.RestaurantService.security.AuthenticatedUser;
 import com.OrderYourFood.RestaurantService.service.RestaurantOrderService;
+import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -46,6 +47,17 @@ public class RestaurantOrderController {
             @PathVariable UUID restaurantId) {
         return ResponseEntity.ok(service.getRestaurantActiveOrders(auth.id(), restaurantId));
     }
+
+    @GetMapping("/{restaurantId}/all")
+    @PreAuthorize("hasRole('RESTAURANT_ADMIN')")
+    public ResponseEntity<Page<RestaurantOrderWrapper>> getAttOrders(
+            @AuthenticationPrincipal AuthenticatedUser auth,
+            @PathVariable UUID restaurantId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        return ResponseEntity.ok(service.getRestaurantAllOrders(auth.id(), restaurantId, page, size));
+    }
+
 
     @PutMapping("/{orderId}/accept")
     @PreAuthorize("hasRole('RESTAURANT_ADMIN')")

@@ -12,6 +12,8 @@ import com.OrderYourFood.RestaurantService.exception.ResourceNotFoundException;
 import com.OrderYourFood.RestaurantService.repository.*;
 import jakarta.transaction.Transactional;
 import org.jspecify.annotations.Nullable;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
 import java.time.Duration;
@@ -70,7 +72,9 @@ public class RestaurantOrderService {
         if(!Objects.equals(restaurant.getUserId(),userId))
             throw new InvalidArgumentException("you are not the admin of this restaurant");
         //
-        List<RestaurantOrder> orders = orderRepository.findAllByRestaurantIdAndStatus(restaurantId, RestaurantOrderStatus.PENDING);
+        List<RestaurantOrder> orders = orderRepository.findAllByRestaurantIdAndStatusIn(restaurantId,
+                List.of(RestaurantOrderStatus.PENDING)
+        );
         return orders.stream().map(RestaurantOrderWrapper::from).toList();
     }
 
@@ -82,8 +86,24 @@ public class RestaurantOrderService {
         if(!Objects.equals(restaurant.getUserId(),userId))
             throw new InvalidArgumentException("you are not the admin of this restaurant");
         //
-        List<RestaurantOrder> orders = orderRepository.findAllByRestaurantIdAndStatus(restaurantId, RestaurantOrderStatus.ACCEPTED);
+        List<RestaurantOrder> orders = orderRepository.findAllByRestaurantIdAndStatusIn(restaurantId,
+                List.of(RestaurantOrderStatus.ACCEPTED)
+        );
         return orders.stream().map(RestaurantOrderWrapper::from).toList();
+    }
+
+//    public Page getDriverDeliveryHistory(UUID driverId, int page, int size) {
+
+        public Page getRestaurantAllOrders(UUID userId, UUID restaurantId, int page, int size){
+        Restaurant restaurant = restaurantRepository.findById(restaurantId)
+                .orElseThrow(
+                        ()->(new ResourceNotFoundException("Could not find restaurant"))
+                );
+        if(!Objects.equals(restaurant.getUserId(),userId))
+            throw new InvalidArgumentException("you are not the admin of this restaurant");
+        //
+        return orderRepository.findAllByRestaurantId(restaurantId, PageRequest.of(page, size))
+                .map(RestaurantOrderWrapper::from);
     }
 
     @Transactional
@@ -157,4 +177,5 @@ public class RestaurantOrderService {
 
         return true;
     }
+
 }

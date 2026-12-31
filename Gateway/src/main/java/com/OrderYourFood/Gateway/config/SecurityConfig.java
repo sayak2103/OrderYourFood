@@ -66,7 +66,11 @@ public class SecurityConfig {
                 "Content-Type",
                 "Cache-Control",
                 "X-Requested-With",
-                "Order-Idempotence-Key"
+                "Order-Idempotence-Key",
+                "Idempotency-Key",
+                "X-User-Lat","X-User-Lon",
+                "X-User-Latitude","X-User-Longitude",
+                "Last-Event-ID"
         ));
         config.setExposedHeaders(List.of("Authorization"));
         config.setAllowCredentials(true);

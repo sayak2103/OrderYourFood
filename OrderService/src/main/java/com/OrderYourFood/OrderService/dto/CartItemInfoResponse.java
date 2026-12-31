@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.UUID;
 
 public record CartItemInfoResponse(
+        UUID cartItemId,
         UUID restaurantId, UUID foodItemId, String foodItemName, boolean isVeg,
         double proteinGramsPerServing, double caloriesPerServing,
         double servingSizeGrams,
@@ -20,6 +21,7 @@ public record CartItemInfoResponse(
         ) {
     public static CartItemInfoResponse from(OrderItem ot){
         return new CartItemInfoResponse(
+                null,
                 ot.getOrder().getRestaurantId(),null, ot.getFoodItemName(),
                 ot.isVeg(), ot.getProteinGramsPerServing(), ot.getCaloriesPerServing(),
                 ot.getServingSizeGrams(), null, ot.getQtyDetailName(), ot.getQuantity(),

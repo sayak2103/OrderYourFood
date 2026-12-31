@@ -3,6 +3,8 @@ package com.OrderYourFood.RestaurantService.repository;
 import com.OrderYourFood.RestaurantService.entity.RestaurantOrder;
 import com.OrderYourFood.RestaurantService.entity.RestaurantOrderStatus;
 import jakarta.persistence.LockModeType;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
@@ -18,9 +20,11 @@ public interface RestaurantOrderRepository extends JpaRepository<RestaurantOrder
 
     List<RestaurantOrder> findAllByStatus(RestaurantOrderStatus restaurantOrderStatus);
 
-    List<RestaurantOrder> findAllByRestaurantIdAndStatus(UUID restaurantId, RestaurantOrderStatus restaurantOrderStatus);
+    List<RestaurantOrder> findAllByRestaurantIdAndStatusIn(UUID restaurantId, List<RestaurantOrderStatus> restaurantOrderStatus);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select o from RestaurantOrder o where o.id = :id")
     Optional<RestaurantOrder> lockByOrderId(UUID id);
+
+    Page<RestaurantOrder> findAllByRestaurantId(UUID restaurantId, Pageable pageable);
 }

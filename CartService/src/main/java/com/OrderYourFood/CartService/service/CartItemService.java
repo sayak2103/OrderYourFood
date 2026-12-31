@@ -9,7 +9,6 @@ import com.OrderYourFood.CartService.repository.*;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
-import java.time.Duration;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -235,7 +234,7 @@ public class CartItemService {
                         (r) -> {
                             return new CartItemInfoRequest(
                                     r.foodItemId(),
-                                    r.QtyDetailId(),
+                                    r.qtyDetailId(),
                                     r.addonsList().stream()
                                             .map(AddonsWrapper::id)
                                             .toList(),

@@ -24,10 +24,10 @@ public class RestaurantOrderItem extends BaseEntity{
     boolean isVeg;
 
     @Column
-    UUID QtyDetailId;
+    UUID qtyDetailId;
 
     @Column
-    String QtyDetailName;
+    String qtyDetailName;
 
     @Column
     double quantity;
@@ -63,8 +63,8 @@ public class RestaurantOrderItem extends BaseEntity{
         this.foodItemId = foodItemId;
         this.foodItemName = foodItemName;
         this.isVeg = isVeg;
-        QtyDetailId = qtyDetailId;
-        QtyDetailName = qtyDetailName;
+        this.qtyDetailId = qtyDetailId;
+        this.qtyDetailName = qtyDetailName;
         this.quantity = quantity;
         this.quantityUnit = quantityUnit;
         this.price = price;
@@ -79,8 +79,8 @@ public class RestaurantOrderItem extends BaseEntity{
         this.foodItemId = cartItem.foodItemId();
         this.foodItemName = cartItem.foodItemName();
         this.isVeg = cartItem.isVeg();
-        QtyDetailId = cartItem.QtyDetailId();
-        QtyDetailName = cartItem.QtyDetailName();
+        qtyDetailId = cartItem.qtyDetailId();
+        qtyDetailName = cartItem.qtyDetailName();
         this.quantity = cartItem.quantity();
         this.quantityUnit = cartItem.quantityUnit();
         this.price = cartItem.price();
@@ -123,19 +123,19 @@ public class RestaurantOrderItem extends BaseEntity{
     }
 
     public UUID getQtyDetailId() {
-        return QtyDetailId;
+        return qtyDetailId;
     }
 
     public void setQtyDetailId(UUID qtyDetailId) {
-        QtyDetailId = qtyDetailId;
+        this.qtyDetailId = qtyDetailId;
     }
 
     public String getQtyDetailName() {
-        return QtyDetailName;
+        return qtyDetailName;
     }
 
     public void setQtyDetailName(String qtyDetailName) {
-        QtyDetailName = qtyDetailName;
+        this.qtyDetailName = qtyDetailName;
     }
 
     public double getQuantity() {
