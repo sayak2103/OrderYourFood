@@ -57,16 +57,15 @@ public class UserController {
     }
 
 
-
-    /// ///////////////////////////////////////////////////////////////// ADMIN
-
     @GetMapping("/login/{email}/{role}")
-    @PreAuthorize("hasRole('ADMIN')")
     public UserWrapper getLoginInfo(@PathVariable("email") String email,
                                     @PathVariable("role") String role){
         return userService.loadUserByEmailAndRole(email, role, true);
 
     }
+
+    /// ///////////////////////////////////////////////////////////////// ADMIN
+
 
     @GetMapping("/info/email/{email}")
     @PreAuthorize("hasRole('ADMIN')")

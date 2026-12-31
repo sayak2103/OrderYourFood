@@ -1,27 +1,19 @@
-# Stage 1: Build the application
-FROM maven:3.9.9-eclipse-temurin-21-alpine AS builder
+# Stage 1: Build the Spring Boot JAR using Maven & Java 21
+FROM maven:3.9-eclipse-temurin-21 AS build
 WORKDIR /app
 
-# Copy pom.xml first to leverage Docker layer caching for dependencies
+# Copy pom.xml first to cache Maven dependencies
 COPY pom.xml .
 RUN mvn dependency:go-offline -B
 
-# Copy source code and build the executable JAR
+# Copy source code and package the application
 COPY src ./src
-RUN mvn clean package -DskipTests -B
+RUN mvn clean package -DskipTests
 
-# Stage 2: Lightweight runtime image
+# Stage 2: Lightweight Java 21 runtime
 FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
 
-# Create a non-root user for security
-RUN addgroup -S spring && adduser -S spring -G spring
-USER spring:spring
+COPY --from=build /app/target/*.jar app.jar
 
-# Copy the built JAR from the builder stage
-COPY --from=builder /app/target/*.jar app.jar
-
-EXPOSE 8080
-
-# JVM memory flags tuned for small containers / AWS Free Tier
-ENTRYPOINT ["java", "-XX:+UseContainerSupport", "-XX:MaxRAMPercentage=75.0", "-jar", "app.jar"]
+ENTRYPOINT ["java", "-jar", "app.jar"]
